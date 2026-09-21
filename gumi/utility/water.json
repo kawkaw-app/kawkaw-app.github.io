@@ -1,17 +1,37 @@
 {
-  "schemaVersion": 2,
-  "lastUpdated": "2026-06-26",
+  "schemaVersion": 3,
+  "lastUpdated": "2026-09-21",
   "recommendedUpdateIntervalDays": 90,
   "_paramGuide": {
+    "minimumCharge": "필수. 공식표의 'First N cu.m. … /conn' 정액 블록. upTo=N(m³), amount=정액(PHP). 사용량 ≤ upTo 이면 amount(또는 lifelineAmount) 정액, 초과 시 amount + tiers 초과분.",
+    "minimumCharge.lifelineAmount": "선택. 사용량 ≤ upTo 인 고객에게 amount 대신 적용되는 할인 정액(Maynilad 'Regular Lifeline Customer' 145.07). 자격 심사가 필요한 저소득/4Ps lifeline 은 미반영.",
+    "tiers[].upTo / ratePerCubicMeter": "minimumCharge.upTo 초과분의 marginal 요율. upTo 는 누적 사용량(m³): 공식표 'Next 10 cu.m.'→20, 'Next 20 cu.m.'→40 … 마지막은 null. 요율은 'x.xx /cu.m.' 그대로 입력.",
+    "environmentalChargeRate": "환경부담금 비율(× water charge). Manila Water 0.30, Maynilad 0.25. 지방 수도국 공식표에 항목이 없으면 0.",
+    "sewerageChargeRate": "하수도요금 비율(× water charge). Metro Manila 주거용은 0 (Business Group 만 32.85%/20%). 지방 수도국 0.",
+    "fcdaRate": "MWSS 양대 사업자 전용, 분기 갱신(1·4·7·10월 1일 시행, 승인은 약 5주 전). 공지의 '% of Basic/Water Charge' 를 소수로 입력(0.92% → 0.0092, −0.02% → −0.0002). 뉴스의 'P0.46/m³' 는 평균 환산치이므로 입력 금지.",
+    "maintenanceServiceCharge": "청구서당 정액(PHP), 1/2\" 계량기 기준. Metro Manila MSC 1.50. DCWD 계량기 유지비(25~40, 구경별)는 1/2\" 금액 미확인이라 0.",
+    "taxRate": "세금 비율(× 1~4 합계). Metro Manila 0.02 (2022-03-21 VAT 폐지 → 2% 국세 franchise tax; LGU 지방세는 지역별이라 미반영). LWUA 수도국(MCWD·DCWD·ACWD·COWD) 0 — 공식 최소요금이 all-in. 민간 JV 운영사(MPIW 확인, Laguna Water 추정) 0.12 VAT.",
+    "lastUpdated(provider)": "해당 사업자의 최신 요율 요소 시행 월(YYYY-MM). 파일 최상위 lastUpdated 는 검토일.",
     "model.seasonalFactors": "RF수도모델 전용. 건기/우기에 따른 수도 사용 패턴 보정. 유일한 계절 보정 경로 (온도 입력 없음). 범위 0.90~1.20 권장.",
     "model.lrSeasonalFactors": "LR모델 전용. 과거 기록 기반 선형회귀에 계절 효과 반영. usage와 bill 모두에 적용됨. 범위 0.85~1.20 권장."
+  },
+  "_rateFormula": {
+    "description": "calculator.ts calculateWaterBill 요약. MWSS 공지 'THE MONTHLY BILL IS THE SUM OF 1, 2, 3, 4 and 5' 와 동일 구조.",
+    "1_waterCharge": "usage ≤ minimumCharge.upTo → lifelineAmount ?? amount / usage > upTo → amount + Σ(구간별 초과 m³ × ratePerCubicMeter)",
+    "2_environmental_sewerage": "waterCharge × environmentalChargeRate / waterCharge × sewerageChargeRate",
+    "3_fcda": "waterCharge × fcdaRate (음수 = 환급)",
+    "4_maintenance": "maintenanceServiceCharge 정액",
+    "5_tax": "(1+2+3+4) × taxRate",
+    "total": "(1+2+3+4) × (1 + taxRate)",
+    "check_manila_water_20m3": "210.43 + 10×25.64 = 466.83 → ×(1 + 0.30 + 0.0092) + 1.50 = 612.67 → ×1.02 ≈ 624.93",
+    "check_mpiw_13m3": "286.70 + 3×31.54 = 381.32 → ×1.12 = 427.08 (MPIW 공식 예시 계산과 일치)"
   },
   "notes": [
     {
       "type": "info",
-      "en": "Manila Water Q2+Q3 2026 FCDA +P0.39/m³ (unchanged — Q3 confirmed May 28). Maynilad Q3 2026 FCDA −P0.25/m³ effective July 1 (MWSS approved May 28; Q2 was −P0.13). MCWD final 10% tranche applied April 1, 2026. DCWD 12.5% increase effective March 2026. COWD, MIWD, PAWD, LUWD rates based on January 2025 data — verification recommended.",
-      "tl": "Manila Water Q2+Q3 2026 FCDA +P0.39/m³ (walang pagbabago — Q3 kumpirmado Mayo 28). Maynilad Q3 2026 FCDA −P0.25/m³ epektibo Hulyo 1 (naaprubahan ng MWSS Mayo 28; Q2 ay −P0.13). Huling 10% tranche ng MCWD inilapat Abril 1, 2026. 12.5% pagtaas ng DCWD simula Marso 2026. Ang mga rate ng COWD, MIWD, PAWD, LUWD ay batay sa datos ng Enero 2025.",
-      "ceb": "Manila Water Q2+Q3 2026 FCDA +P0.39/m³ (wala'y kausaban — Q3 nakumpirma Mayo 28). Maynilad Q3 2026 FCDA −P0.25/m³ epektibo Hulyo 1 (giaprobahan sa MWSS Mayo 28; Q2 mao ang −P0.13). Katapusang 10% tranche sa MCWD giaplikar Abril 1, 2026. 12.5% pagsaka sa DCWD sugod Marso 2026. Ang mga rate sa COWD, MIWD, PAWD, LUWD gibase sa datos sa Enero 2025."
+      "en": "Q4 2026 (Oct 1–Dec 31) FCDA approved by MWSS: Manila Water +0.92% of water charge (≈ +P0.46/m³ average, up from Q3's +0.76% ≈ P0.39); Maynilad −0.02% (≈ −P0.01/m³ average rebate, from Q3's ≈ −P0.25; MWSS Board Res. 2026-119-RO, Aug 27). September 2026 review re-aligned the whole table with the official tariff sheets: every provider is now 'first-10m³ minimum charge + commodity rate per additional m³'; Metro Manila bills carry no VAT since March 21, 2022 (2% national franchise tax instead) and no sewerage charge for residential. DCWD follows its official bill-calculator schedule (Mar 2026); MPIW's official second-tranche schedule (Feb 2026, +12% VAT) applied. MCWD unchanged since Apr 1. COWD's 68% two-tranche petition is still pending at LWUA. ACWD now follows its official (2018, still current) schedule and COWD its 2011 minimum charge (commodity rates derived); only Laguna Water remains a January 2025 estimate.",
+      "tl": "FCDA para sa Q4 2026 (Okt 1–Dis 31) na inaprubahan ng MWSS: Manila Water +0.92% ng water charge (≈ +P0.46/m³ average, mula sa +0.76% ≈ P0.39 ng Q3); Maynilad −0.02% (≈ −P0.01/m³ average na rebate, mula sa ≈ −P0.25 ng Q3; MWSS Board Res. 2026-119-RO, Ago 27). Sa pagsusuri noong Setyembre 2026 inayon ang buong talaan sa mga opisyal na tariff sheet: bawat provider ay 'minimum charge sa unang 10m³ + commodity rate bawat dagdag na m³'; walang VAT ang mga bill sa Metro Manila mula Marso 21, 2022 (2% national franchise tax sa halip) at walang sewerage charge ang residential. Sinusunod ng DCWD ang opisyal nitong bill-calculator schedule (Mar 2026); inilapat ang opisyal na second-tranche schedule ng MPIW (Peb 2026, may 12% VAT). Walang pagbabago sa MCWD mula Abr 1. Nakabinbin pa sa LWUA ang 68% two-tranche petition ng COWD. Sinusunod na ng ACWD ang opisyal nitong schedule (2018, kasalukuyan pa rin) at ng COWD ang 2011 minimum charge nito (hinango ang commodity rates); tanging Laguna Water na lang ang tantiya mula Enero 2025.",
+      "ceb": "FCDA para sa Q4 2026 (Okt 1–Dis 31) nga giaprobahan sa MWSS: Manila Water +0.92% sa water charge (≈ +P0.46/m³ average, gikan sa +0.76% ≈ P0.39 sa Q3); Maynilad −0.02% (≈ −P0.01/m³ average nga rebate, gikan sa ≈ −P0.25 sa Q3; MWSS Board Res. 2026-119-RO, Ago 27). Sa pagrepaso sa Septyembre 2026 gipahiuyon ang tibuok talaan sa mga opisyal nga tariff sheet: matag provider 'minimum charge sa unang 10m³ + commodity rate matag dugang m³'; walay VAT ang mga bill sa Metro Manila sukad Marso 21, 2022 (2% national franchise tax puli) ug walay sewerage charge ang residential. Gisunod sa DCWD ang opisyal nga bill-calculator schedule niini (Mar 2026); gipatuman ang opisyal nga second-tranche schedule sa MPIW (Peb 2026, adunay 12% VAT). Walay kausaban sa MCWD sukad Abr 1. Nagpabilin pa sa LWUA ang 68% two-tranche petition sa COWD. Gisunod na sa ACWD ang opisyal nga schedule niini (2018, kasamtangan pa gihapon) ug sa COWD ang 2011 minimum charge niini (gikalkula ang commodity rates); ang Laguna Water na lang ang banabana gikan Enero 2025."
     }
   ],
   "model": {
@@ -53,46 +73,58 @@
       "region": "Metro Manila (East Zone)",
       "island": "Luzon",
       "currency": "PHP",
-      "basicCharge": 166.91,
-      "sewerageRate": 0.5,
-      "environmentalCharge": 0.3,
-      "vatRate": 0.12,
-      "fcda": 0.39,
+      "minimumCharge": {
+        "upTo": 10,
+        "amount": 210.43
+      },
       "tiers": [
         {
-          "upTo": 10,
-          "ratePerCubicMeter": 14.61
-        },
-        {
           "upTo": 20,
-          "ratePerCubicMeter": 23.27
-        },
-        {
-          "upTo": 30,
-          "ratePerCubicMeter": 34.48
+          "ratePerCubicMeter": 25.64
         },
         {
           "upTo": 40,
-          "ratePerCubicMeter": 43.89
+          "ratePerCubicMeter": 48.62
         },
         {
-          "upTo": 50,
-          "ratePerCubicMeter": 50.93
+          "upTo": 60,
+          "ratePerCubicMeter": 64.09
+        },
+        {
+          "upTo": 80,
+          "ratePerCubicMeter": 74.83
+        },
+        {
+          "upTo": 100,
+          "ratePerCubicMeter": 78.46
+        },
+        {
+          "upTo": 150,
+          "ratePerCubicMeter": 81.95
+        },
+        {
+          "upTo": 200,
+          "ratePerCubicMeter": 85.49
         },
         {
           "upTo": null,
-          "ratePerCubicMeter": 54.18
+          "ratePerCubicMeter": 88.99
         }
       ],
+      "environmentalChargeRate": 0.3,
+      "sewerageChargeRate": 0.0,
+      "fcdaRate": 0.0092,
+      "maintenanceServiceCharge": 1.5,
+      "taxRate": 0.02,
       "notes": [
         {
           "type": "rate",
-          "en": "4th Rate Rebasing applied January 2026 (+6.96% rate recalculation + CPI 0.68%). Q2 2026 FCDA +P0.39/m³ (0.76% of average basic rate P50.70) applied April — up P0.04 from Q1's +P0.35. FCDA is a flat per-m³ surcharge. Environmental charge raised from 25% to 30% (reflecting Manila Water sewerage coverage target). Sewerage charge is 50% of basic water charge. 4Ps beneficiary households and low-income users under 20m³ qualify for Enhanced Lifeline Program (FCDA exemption and discounts). Q3 2026 FCDA confirmed at same P0.39/m³ (MWSS approved May 28 — peso impact was less than P0.01/m³ threshold for adjustment).",
-          "tl": "4th Rate Rebasing inilapat noong Enero 2026 (+6.96% rate recalculation + CPI 0.68%). Q2 2026 FCDA +P0.39/m³ (0.76% ng average basic rate na P50.70) inilapat sa Abril — tumaas ng P0.04 mula sa Q1 na +P0.35. Ang FCDA ay flat na surcharge bawat m³. Environmental charge tumaas mula 25% tungong 30% (salamin ng Manila Water sewerage coverage target). Ang sewerage charge ay 50% ng basic water charge. Ang mga beneficiary ng 4Ps at mababang kita na gumagamit ng 20m³ pababa ay kwalipikado sa Enhanced Lifeline Program (FCDA exemption at diskwento).",
-          "ceb": "4th Rate Rebasing giaplikar sa Enero 2026 (+6.96% rate recalculation + CPI 0.68%). Q2 2026 FCDA +P0.39/m³ (0.76% sa average basic rate nga P50.70) giaplikar sa Abril — misaka ug P0.04 gikan sa Q1 nga +P0.35. Ang FCDA usa ka flat surcharge matag m³. Environmental charge misaka gikan 25% ngadto 30% (salamin sa Manila Water sewerage coverage target). Ang sewerage charge 50% sa basic water charge. Ang mga beneficiary sa 4Ps ug low-income users ubos sa 20m³ kwalipikado sa Enhanced Lifeline Program (FCDA exemption ug diskwento)."
+          "en": "Official 2026 tariff table (4th Rate Rebasing tranche +6.96% + CPI 0.68%, MWSS BOT Res. 2025-176-RO) effective Jan 1, 2026 — residential: first 10m³ P210.43/conn, then 25.64 (11–20), 48.62 (21–40), 64.09 (41–60), 74.83 (61–80), 78.46 (81–100), 81.95 (101–150), 85.49 (151–200), 88.99 (>200) per m³. Environmental charge 30% of water charge; sewerage charge 0% for residential (32.85% business); maintenance service charge P1.50 (1/2\"); government tax = 2% national franchise tax + local franchise tax (varies by LGU, not modeled). No VAT since March 21, 2022. Q4 2026 FCDA +0.92% of water charge effective Oct 1 (Q3 was +0.76% ≈ P0.39/m³; Q4 ≈ P0.46/m³ average). Low-income lifeline (≤10m³ P70.55; Enhanced Lifeline up to 20m³) needs qualification and is not modeled.",
+          "tl": "Opisyal na 2026 tariff table (4th Rate Rebasing tranche +6.96% + CPI 0.68%, MWSS BOT Res. 2025-176-RO) simula Ene 1, 2026 — residential: unang 10m³ P210.43/conn, pagkatapos 25.64 (11–20), 48.62 (21–40), 64.09 (41–60), 74.83 (61–80), 78.46 (81–100), 81.95 (101–150), 85.49 (151–200), 88.99 (>200) bawat m³. Environmental charge 30% ng water charge; sewerage charge 0% para sa residential; maintenance service charge P1.50 (1/2\"); government tax = 2% national franchise tax + local franchise tax (iba-iba bawat LGU, hindi kasama). Walang VAT mula Marso 21, 2022. Q4 2026 FCDA +0.92% ng water charge simula Okt 1 (Q3 ay +0.76% ≈ P0.39/m³; Q4 ≈ P0.46/m³ average). Ang low-income lifeline (≤10m³ P70.55; Enhanced Lifeline hanggang 20m³) ay nangangailangan ng kwalipikasyon at hindi kasama.",
+          "ceb": "Opisyal nga 2026 tariff table (4th Rate Rebasing tranche +6.96% + CPI 0.68%, MWSS BOT Res. 2025-176-RO) sugod Ene 1, 2026 — residential: unang 10m³ P210.43/conn, dayon 25.64 (11–20), 48.62 (21–40), 64.09 (41–60), 74.83 (61–80), 78.46 (81–100), 81.95 (101–150), 85.49 (151–200), 88.99 (>200) matag m³. Environmental charge 30% sa water charge; sewerage charge 0% para sa residential; maintenance service charge P1.50 (1/2\"); government tax = 2% national franchise tax + local franchise tax (lahi-lahi matag LGU, wala giapil). Walay VAT sukad Marso 21, 2022. Q4 2026 FCDA +0.92% sa water charge sugod Okt 1 (Q3 mao ang +0.76% ≈ P0.39/m³; Q4 ≈ P0.46/m³ average). Ang low-income lifeline (≤10m³ P70.55; Enhanced Lifeline hangtod 20m³) nagkinahanglan og kwalipikasyon ug wala giapil."
         }
       ],
-      "lastUpdated": "2026-04"
+      "lastUpdated": "2026-10"
     },
     {
       "id": "maynilad",
@@ -100,46 +132,59 @@
       "region": "Metro Manila (West Zone)",
       "island": "Luzon",
       "currency": "PHP",
-      "basicCharge": 187.61,
-      "sewerageRate": 0.5,
-      "environmentalCharge": 0.25,
-      "vatRate": 0.12,
-      "fcda": -0.25,
+      "minimumCharge": {
+        "upTo": 10,
+        "amount": 247.24,
+        "lifelineAmount": 145.07
+      },
       "tiers": [
         {
-          "upTo": 10,
-          "ratePerCubicMeter": 15.47
-        },
-        {
           "upTo": 20,
-          "ratePerCubicMeter": 24.79
-        },
-        {
-          "upTo": 30,
-          "ratePerCubicMeter": 36.35
+          "ratePerCubicMeter": 30.15
         },
         {
           "upTo": 40,
-          "ratePerCubicMeter": 49.85
+          "ratePerCubicMeter": 57.37
         },
         {
-          "upTo": 50,
-          "ratePerCubicMeter": 58.81
+          "upTo": 60,
+          "ratePerCubicMeter": 75.35
+        },
+        {
+          "upTo": 80,
+          "ratePerCubicMeter": 88.04
+        },
+        {
+          "upTo": 100,
+          "ratePerCubicMeter": 92.07
+        },
+        {
+          "upTo": 150,
+          "ratePerCubicMeter": 96.28
+        },
+        {
+          "upTo": 200,
+          "ratePerCubicMeter": 100.59
         },
         {
           "upTo": null,
-          "ratePerCubicMeter": 64.61
+          "ratePerCubicMeter": 104.82
         }
       ],
+      "environmentalChargeRate": 0.25,
+      "sewerageChargeRate": 0.0,
+      "fcdaRate": -0.0002,
+      "maintenanceServiceCharge": 1.5,
+      "taxRate": 0.02,
       "notes": [
         {
           "type": "rate",
-          "en": "4th Rate Rebasing applied January 2026 (+2.81%). Q2 2026 FCDA was −P0.13/m³ (April–June). Q3 2026 FCDA −P0.25/m³ effective July 1, 2026 (MWSS approved May 28). Reduction driven by peso strengthening against Japanese yen (nearly 50% of Maynilad foreign loans are yen-denominated). Additional relief vs Q2: −P0.12/m³ → bills decrease by ~P1.20/month for 10m³ households. Low-income Lifeline customers (≤10m³ or ≤20m³ 4Ps) are exempt from FCDA. fcda field is a flat per-m³ surcharge applied separately from tier rates by the calculator.",
-          "tl": "4th Rate Rebasing inilapat noong Enero 2026 (+2.81%). Q3 2026 FCDA −P0.25/m³ epektibo Hulyo 1, 2026 (naaprubahan ng MWSS noong Mayo 28). Kumpara sa Q2 (−P0.13): dagdag na bawas na P0.12/m³. Ang mga Low-income Lifeline customers (≤10m³ o ≤20m³ 4Ps) ay exempt sa FCDA.",
-          "ceb": "4th Rate Rebasing giaplikar sa Enero 2026 (+2.81%). Q3 2026 FCDA −P0.25/m³ epektibo Hulyo 1, 2026 (giaprobahan sa MWSS niadtong Mayo 28). Kumpara sa Q2 (−P0.13): dugang nga pagkunhod nga P0.12/m³. Ang Low-income Lifeline customers (≤10m³ o ≤20m³ 4Ps) exempt sa FCDA."
+          "en": "Official 2026 tariff table (Rate Adjustment Limit 2.85%, MWSS BOT Res. 2025-177-RO) effective Jan 1, 2026 — residential consuming >10m³: first 10m³ P247.24/conn, then 30.15 (11–20), 57.37 (21–40), 75.35 (41–60), 88.04 (61–80), 92.07 (81–100), 96.28 (101–150), 100.59 (151–200), 104.82 (>200) per m³. Regular Lifeline: any residential customer using ≤10m³ pays P145.07 flat (modeled as lifelineAmount). Low-Income Lifeline (≤20m³: 117.30 + 17.71/m³, FCDA-exempt) needs qualification and is not modeled. Environmental charge 25%; sewerage 0% residential (20% business); MSC P1.50; government tax 2% national franchise tax (+ local franchise tax, not modeled). No VAT since March 21, 2022. Q4 2026 FCDA −0.02% of water charge (≈ −P0.01/m³ average rebate) effective Oct 1, 2026 per MWSS BOT Res. 2026-119-RO (Aug 27); Q3 was ≈ −P0.25/m³.",
+          "tl": "Opisyal na 2026 tariff table (Rate Adjustment Limit 2.85%, MWSS BOT Res. 2025-177-RO) simula Ene 1, 2026 — residential na gumagamit ng >10m³: unang 10m³ P247.24/conn, pagkatapos 30.15 (11–20), 57.37 (21–40), 75.35 (41–60), 88.04 (61–80), 92.07 (81–100), 96.28 (101–150), 100.59 (151–200), 104.82 (>200) bawat m³. Regular Lifeline: ang residential na gumagamit ng ≤10m³ ay nagbabayad ng P145.07 flat (lifelineAmount). Ang Low-Income Lifeline (≤20m³: 117.30 + 17.71/m³, exempt sa FCDA) ay nangangailangan ng kwalipikasyon at hindi kasama. Environmental charge 25%; sewerage 0% residential; MSC P1.50; government tax 2% national franchise tax (+ local franchise tax, hindi kasama). Walang VAT mula Marso 21, 2022. Q4 2026 FCDA −0.02% ng water charge (≈ −P0.01/m³ average na rebate) simula Okt 1, 2026 ayon sa MWSS BOT Res. 2026-119-RO (Ago 27); Q3 ay ≈ −P0.25/m³.",
+          "ceb": "Opisyal nga 2026 tariff table (Rate Adjustment Limit 2.85%, MWSS BOT Res. 2025-177-RO) sugod Ene 1, 2026 — residential nga mogamit og >10m³: unang 10m³ P247.24/conn, dayon 30.15 (11–20), 57.37 (21–40), 75.35 (41–60), 88.04 (61–80), 92.07 (81–100), 96.28 (101–150), 100.59 (151–200), 104.82 (>200) matag m³. Regular Lifeline: ang residential nga mogamit og ≤10m³ mobayad og P145.07 flat (lifelineAmount). Ang Low-Income Lifeline (≤20m³: 117.30 + 17.71/m³, exempt sa FCDA) nagkinahanglan og kwalipikasyon ug wala giapil. Environmental charge 25%; sewerage 0% residential; MSC P1.50; government tax 2% national franchise tax (+ local franchise tax, wala giapil). Walay VAT sukad Marso 21, 2022. Q4 2026 FCDA −0.02% sa water charge (≈ −P0.01/m³ average nga rebate) sugod Okt 1, 2026 sumala sa MWSS BOT Res. 2026-119-RO (Ago 27); Q3 mao ang ≈ −P0.25/m³."
         }
       ],
-      "lastUpdated": "2026-07"
+      "lastUpdated": "2026-10"
     },
     {
       "id": "metro_cebu_water",
@@ -147,15 +192,11 @@
       "region": "Cebu City & Metro Cebu",
       "island": "Visayas",
       "currency": "PHP",
-      "basicCharge": 259.16,
-      "sewerageRate": 0.0,
-      "environmentalCharge": 0.0,
-      "vatRate": 0.0,
+      "minimumCharge": {
+        "upTo": 10,
+        "amount": 259.16
+      },
       "tiers": [
-        {
-          "upTo": 10,
-          "ratePerCubicMeter": 0
-        },
         {
           "upTo": 20,
           "ratePerCubicMeter": 28.64
@@ -169,18 +210,22 @@
           "ratePerCubicMeter": 82.52
         }
       ],
+      "environmentalChargeRate": 0.0,
+      "sewerageChargeRate": 0.0,
+      "maintenanceServiceCharge": 0.0,
+      "taxRate": 0.0,
       "notes": [
         {
           "type": "rate",
-          "en": "Final 10% rate increase officially implemented on April 1, 2026 (LWUA approved). Minimum charge raised from P235.60 to P259.16 (+P23.56). Upper tiers: 11–20m³ P28.64, 21–30m³ P33.71, 31m³+ P82.52. First rate adjustment in 10 years (final 5th tranche) — frozen since 2015 during pandemic. MCWD operating at severe deficit (P6.5M daily loss); bulk water cost P65 vs consumer selling price P25 negative margin structure. Further increases possible.",
-          "tl": "Huling 10% rate increase opisyal na ipinatupad noong Abril 1, 2026 (LWUA approved). Minimum charge tumaas mula P235.60 tungong P259.16 (+P23.56). Upper tiers: 11–20m³ P28.64, 21–30m³ P33.71, 31m³+ P82.52. Unang rate adjustment sa loob ng 10 taon (huling 5th tranche) — naka-freeze mula 2015 habang pandemya. Ang MCWD ay may malubhang operational deficit (P6.5M daily loss); presyo ng bulk water P65 vs presyo sa consumer P25. Posible pa ang dagdag na pagtaas.",
-          "ceb": "Katapusang 10% rate increase opisyal nga gipatuman niadtong Abril 1, 2026 (LWUA approved). Minimum charge misaka gikan P235.60 ngadto P259.16 (+P23.56). Upper tiers: 11–20m³ P28.64, 21–30m³ P33.71, 31m³+ P82.52. Unang rate adjustment sa sulod sa 10 ka tuig (katapusang 5th tranche) — gi-freeze sukad 2015 panahon sa pandemya. Ang MCWD adunay grabe nga operational deficit (P6.5M daily loss); presyo sa bulk water P65 vs presyo sa consumer P25. Posible pa ang dugang pagsaka."
+          "en": "Final 10% tranche implemented April 1, 2026 (LWUA approved): residential 1/2\" minimum charge P259.16 for the first 10m³ (was P235.60), then 28.64 (11–20), 33.71 (21–30), 82.52 (>30) per m³. First adjustment in 10 years (frozen since 2015). MCWD still runs a deficit (bulk water cost ≈ P65/m³ vs selling ≈ P25/m³), so further increases remain possible. No change as of September 2026.",
+          "tl": "Huling 10% tranche ipinatupad Abril 1, 2026 (LWUA approved): residential 1/2\" minimum charge P259.16 para sa unang 10m³ (dating P235.60), pagkatapos 28.64 (11–20), 33.71 (21–30), 82.52 (>30) bawat m³. Unang adjustment sa loob ng 10 taon (naka-freeze mula 2015). May deficit pa rin ang MCWD (bulk water ≈ P65/m³ vs benta ≈ P25/m³), kaya posible pa ang dagdag na pagtaas. Walang pagbabago hanggang Setyembre 2026.",
+          "ceb": "Katapusang 10% tranche gipatuman Abril 1, 2026 (LWUA approved): residential 1/2\" minimum charge P259.16 para sa unang 10m³ (kaniadto P235.60), dayon 28.64 (11–20), 33.71 (21–30), 82.52 (>30) matag m³. Unang adjustment sulod sa 10 ka tuig (gi-freeze sukad 2015). Aduna pay deficit ang MCWD (bulk water ≈ P65/m³ vs baligya ≈ P25/m³), busa posible pa ang dugang pagsaka. Walay kausaban hangtod Septyembre 2026."
         },
         {
           "type": "billing",
-          "en": "MCWD uses a 'minimum charge' structure: basicCharge (P259.16) covers the full bill for the first 10m³ (all-in: VAT, environmental, sewerage included). Tiers above 10m³ are the published commodity rates (marginal rate per additional m³). Billing formula: Total = 259.16 + sum of (excess bracket × tier rate). No separate environmental, sewerage, or VAT surcharges are added.",
-          "tl": "Ang MCWD ay gumagamit ng 'minimum charge' na istraktura: basicCharge (P259.16) ang buong bayarin para sa unang 10m³ (lahat kasama: VAT, environmental, sewerage). Ang mga tier na higit sa 10m³ ay ang inilathala na commodity rates (marginal rate bawat dagdag na m³). Pormula ng billing: Total = 259.16 + kabuuan ng (excess bracket × tier rate). Walang hiwalay na environmental, sewerage, o VAT na surcharge ang idinaragdag.",
-          "ceb": "Ang MCWD naggamit ug 'minimum charge' nga istruktura: basicCharge (P259.16) ang tibuok bayad para sa unang 10m³ (tanan apil: VAT, environmental, sewerage). Ang mga tier nga labaw sa 10m³ mao ang gipatik nga commodity rates (marginal rate matag dugang m³). Pormula sa billing: Total = 259.16 + sum sa (excess bracket × tier rate). Walay bulag nga environmental, sewerage, o VAT surcharge nga idugang."
+          "en": "The minimum charge is all-in for the first 10m³ — no separate VAT, environmental or sewerage line. Above 10m³ the published commodity rates apply per additional m³: Total = 259.16 + Σ(excess m³ × tier rate).",
+          "tl": "Ang minimum charge ay all-in para sa unang 10m³ — walang hiwalay na VAT, environmental o sewerage. Higit sa 10m³ inilalapat ang commodity rates bawat dagdag na m³: Total = 259.16 + Σ(dagdag na m³ × tier rate).",
+          "ceb": "Ang minimum charge all-in para sa unang 10m³ — walay bulag nga VAT, environmental o sewerage. Labaw sa 10m³ gipatuman ang commodity rates matag dugang m³: Total = 259.16 + Σ(dugang m³ × tier rate)."
         }
       ],
       "lastUpdated": "2026-04"
@@ -191,34 +236,44 @@
       "region": "Davao City",
       "island": "Mindanao",
       "currency": "PHP",
-      "basicCharge": 112.01,
-      "sewerageRate": 0.25,
-      "environmentalCharge": 0.05,
-      "vatRate": 0.12,
+      "minimumCharge": {
+        "upTo": 10,
+        "amount": 265.05
+      },
       "tiers": [
         {
-          "upTo": 10,
-          "ratePerCubicMeter": 12.41
-        },
-        {
           "upTo": 20,
-          "ratePerCubicMeter": 20.88
+          "ratePerCubicMeter": 27.79
         },
         {
           "upTo": 30,
-          "ratePerCubicMeter": 30.63
+          "ratePerCubicMeter": 35.89
+        },
+        {
+          "upTo": 40,
+          "ratePerCubicMeter": 47.7
         },
         {
           "upTo": null,
-          "ratePerCubicMeter": 41.51
+          "ratePerCubicMeter": 69.53
         }
       ],
+      "environmentalChargeRate": 0.0,
+      "sewerageChargeRate": 0.0,
+      "maintenanceServiceCharge": 0.0,
+      "taxRate": 0.0,
       "notes": [
         {
           "type": "rate",
-          "en": "12.5% rate increase confirmed effective March 2026 billing (DCWD official website announcement). Part of phased implementation of LWUA-approved 60% increase from 2021. No additional fuel-related surcharge as officially announced on March 18. Additional 15% increase planned for 2027 (under LWUA review). Low-income households using 5m³ or less maintain Lifeline Rate of P100 fixed. Tier rates calculated by applying ×1.125 to previous rates — may need correction when official rate schedule is confirmed.",
-          "tl": "12.5% rate increase nakumpirma simula sa billing ng Marso 2026 (DCWD official website announcement). Bahagi ng phased implementation ng LWUA-approved na 60% increase mula 2021. Walang dagdag na fuel-related surcharge ayon sa opisyal na anunsyo noong Marso 18. Dagdag na 15% increase nakaplanong ipatupad sa 2027 (under LWUA review). Ang mga sambahayan na gumagamit ng 5m³ pababa ay nananatiling may Lifeline Rate na P100. Ang mga tier rate ay kinalkulá sa pamamagitan ng ×1.125 sa dating rate — posibleng kailangang itama kapag nakumpirma ang opisyal na rate schedule.",
-          "ceb": "12.5% rate increase nakumpirma sugod sa billing sa Marso 2026 (DCWD official website announcement). Bahin sa phased implementation sa LWUA-approved nga 60% increase gikan 2021. Walay dugang fuel-related surcharge sumala sa opisyal nga pagpahibalo niadtong Marso 18. Dugang 15% increase giplano para sa 2027 (ubos sa LWUA review). Ang mga panimalay nga naggamit ug 5m³ o ubos nagpabilin sa Lifeline Rate nga P100. Ang mga tier rate gikalkula pinaagi sa ×1.125 sa kanhing rate — posible nga kinahanglan koreksyon kung makumpirma ang opisyal nga rate schedule."
+          "en": "12.5% increase (LWUA BOT Res. No. 105 s. 2025) applied to February 2026 consumption / March 2026 billing. Residential 1/2\" schedule per DCWD's official online bill calculator: minimum charge P265.05 for the first 10m³, then 27.79 (11–20), 35.89 (21–30), 47.70 (31–40), 69.53 (>40) per m³, no separate VAT/environmental/sewerage line. Cross-checks with the tranche history: P178.50 (Aug 2022) ×1.20 (2023) ×1.10 (2024) ×1.125 = P265.05. A meter-maintenance fee (P25–40 depending on meter size) is added to every bill but the 1/2\" amount is unverified, so it is not included. Lifeline P100 for ≤5m³ needs reclassification and is not modeled. Second tranche of 13% approved for 2027 (month not yet published).",
+          "tl": "12.5% na pagtaas (LWUA BOT Res. No. 105 s. 2025) inilapat sa konsumo ng Pebrero 2026 / billing ng Marso 2026. Residential 1/2\" schedule ayon sa opisyal na online bill calculator ng DCWD: minimum charge P265.05 para sa unang 10m³, pagkatapos 27.79 (11–20), 35.89 (21–30), 47.70 (31–40), 69.53 (>40) bawat m³, walang hiwalay na VAT/environmental/sewerage. Tugma sa kasaysayan ng tranche: P178.50 (Ago 2022) ×1.20 (2023) ×1.10 (2024) ×1.125 = P265.05. May meter-maintenance fee (P25–40 depende sa laki ng metro) sa bawat bill ngunit hindi pa beripikado ang halaga para sa 1/2\", kaya hindi kasama. Ang Lifeline na P100 para sa ≤5m³ ay nangangailangan ng reclassification at hindi kasama. Aprubado ang ikalawang tranche na 13% para sa 2027 (hindi pa inilalathala ang buwan).",
+          "ceb": "12.5% nga pagsaka (LWUA BOT Res. No. 105 s. 2025) gipatuman sa konsumo sa Pebrero 2026 / billing sa Marso 2026. Residential 1/2\" schedule sumala sa opisyal nga online bill calculator sa DCWD: minimum charge P265.05 para sa unang 10m³, dayon 27.79 (11–20), 35.89 (21–30), 47.70 (31–40), 69.53 (>40) matag m³, walay bulag nga VAT/environmental/sewerage. Nahiuyon sa kasaysayan sa tranche: P178.50 (Ago 2022) ×1.20 (2023) ×1.10 (2024) ×1.125 = P265.05. Adunay meter-maintenance fee (P25–40 depende sa gidak-on sa metro) sa matag bill apan wala pa maberipikar ang kantidad para sa 1/2\", busa wala giapil. Ang Lifeline nga P100 para sa ≤5m³ nagkinahanglan og reclassification ug wala giapil. Naaprobahan ang ikaduhang tranche nga 13% para sa 2027 (wala pa mapatik ang bulan)."
+        },
+        {
+          "type": "warning",
+          "en": "Schedule was read from DCWD's bill calculator through a third-party capture (August 2026) because the official site blocks automated access — verify on davao-water.gov.ph when possible.",
+          "tl": "Ang schedule ay nabasa mula sa bill calculator ng DCWD sa pamamagitan ng third-party capture (Agosto 2026) dahil hinaharang ng opisyal na site ang automated access — beripikahin sa davao-water.gov.ph kung maaari.",
+          "ceb": "Ang schedule nabasa gikan sa bill calculator sa DCWD pinaagi sa third-party capture (Agosto 2026) tungod kay gibabagan sa opisyal nga site ang automated access — beripikaha sa davao-water.gov.ph kon mahimo."
         }
       ],
       "lastUpdated": "2026-03"
@@ -229,121 +284,157 @@
       "region": "Cagayan de Oro",
       "island": "Mindanao",
       "currency": "PHP",
-      "basicCharge": 92,
-      "sewerageRate": 0.28,
-      "environmentalCharge": 0.05,
-      "vatRate": 0.12,
+      "minimumCharge": {
+        "upTo": 10,
+        "amount": 218.4
+      },
       "tiers": [
         {
-          "upTo": 10,
-          "ratePerCubicMeter": 10.2
-        },
-        {
           "upTo": 20,
-          "ratePerCubicMeter": 17.1
-        },
-        {
-          "upTo": null,
-          "ratePerCubicMeter": 27.5
-        }
-      ],
-      "notes": [
-        {
-          "type": "warning",
-          "en": "Rates based on January 2025 data. COWD submitted a 10% increase proposal for 2025–2026 but deferred it in January 2024. Final implementation status for 2026 unconfirmed — official rate schedule verification recommended.",
-          "tl": "Ang mga rate ay batay sa datos noong Enero 2025. Nagsumite ang COWD ng 10% increase proposal para sa 2025–2026 ngunit ipinagpaliban noong Enero 2024. Hindi pa nakumpirma ang final implementation status para sa 2026 — inirerekomenda ang pagberipika ng opisyal na rate schedule.",
-          "ceb": "Ang mga rate gibase sa datos sa Enero 2025. Nagsumite ang COWD ug 10% increase proposal para sa 2025–2026 apan gipalayo niadtong Enero 2024. Wala pa makumpirma ang final implementation status para sa 2026 — girekomendar ang pagberipika sa opisyal nga rate schedule."
-        }
-      ],
-      "lastUpdated": "2025-01"
-    },
-    {
-      "id": "iloilo_water",
-      "name": "MIWD (Metro Iloilo Water)",
-      "region": "Iloilo City",
-      "island": "Visayas",
-      "currency": "PHP",
-      "basicCharge": 82,
-      "sewerageRate": 0.22,
-      "environmentalCharge": 0.04,
-      "vatRate": 0.12,
-      "tiers": [
-        {
-          "upTo": 10,
-          "ratePerCubicMeter": 9.5
-        },
-        {
-          "upTo": 20,
-          "ratePerCubicMeter": 15.8
-        },
-        {
-          "upTo": null,
-          "ratePerCubicMeter": 25.3
-        }
-      ],
-      "notes": [
-        {
-          "type": "warning",
-          "en": "Rates based on January 2025 data. MPIW (operator) implemented two rate increases: November 2025 (P25.20/m³) and March 2026 (P28.67/m³). Estimated total bill for 0–10m³ went from P200 to approximately P287. However, the breakdown between basicCharge and per-m³ rate is unclear — tier structure not updated until MPIW official rate schedule is confirmed.",
-          "tl": "Ang mga rate ay batay sa datos noong Enero 2025. Nagpatupad ang MPIW (operator) ng dalawang rate increase: Nobyembre 2025 (P25.20/m³) at Marso 2026 (P28.67/m³). Tinatayang kabuuang bayarin para sa 0–10m³ mula P200 tungong mga P287. Ngunit hindi malinaw ang pagkakahati ng basicCharge at per-m³ rate — hindi na-update ang tier structure hanggang makumpirma ang opisyal na rate schedule ng MPIW.",
-          "ceb": "Ang mga rate gibase sa datos sa Enero 2025. Nagpatuman ang MPIW (operator) ug duha ka rate increase: Nobyembre 2025 (P25.20/m³) ug Marso 2026 (P28.67/m³). Gitantya nga total bill para sa 0–10m³ gikan P200 ngadto mga P287. Apan dili klaro ang pagbahin sa basicCharge ug per-m³ rate — wala na-update ang tier structure hangtod makumpirma ang opisyal nga rate schedule sa MPIW."
-        }
-      ],
-      "lastUpdated": "2025-01"
-    },
-    {
-      "id": "pampanga_water",
-      "name": "PAWD (Pampanga Water District)",
-      "region": "Angeles & Pampanga",
-      "island": "Luzon",
-      "currency": "PHP",
-      "basicCharge": 78,
-      "sewerageRate": 0.2,
-      "environmentalCharge": 0.04,
-      "vatRate": 0.12,
-      "tiers": [
-        {
-          "upTo": 10,
-          "ratePerCubicMeter": 9.0
-        },
-        {
-          "upTo": 20,
-          "ratePerCubicMeter": 14.5
+          "ratePerCubicMeter": 30.55
         },
         {
           "upTo": 30,
-          "ratePerCubicMeter": 22.0
+          "ratePerCubicMeter": 31.85
+        },
+        {
+          "upTo": 40,
+          "ratePerCubicMeter": 33.15
         },
         {
           "upTo": null,
-          "ratePerCubicMeter": 29.5
+          "ratePerCubicMeter": 34.45
         }
       ],
+      "environmentalChargeRate": 0.0,
+      "sewerageChargeRate": 0.0,
+      "maintenanceServiceCharge": 0.0,
+      "taxRate": 0.0,
       "notes": [
         {
+          "type": "rate",
+          "en": "Residential 1/2\" minimum charge P218.40 for the first 10m³ — COWD's current rate since its last increase in 2011, as stated by COWD in June 2026 (Inquirer: 'existing minimum charge of P218.40 per 10 cubic meters'; the same filing quotes the current average tariff as P21.84/m³ = 218.40 ÷ 10). No VAT, environmental or sewerage line (LWUA district).",
+          "tl": "Residential 1/2\" minimum charge P218.40 para sa unang 10m³ — kasalukuyang rate ng COWD mula sa huling pagtaas noong 2011, ayon sa COWD noong Hunyo 2026 (Inquirer: 'existing minimum charge of P218.40 per 10 cubic meters'; sa parehong filing, P21.84/m³ ang kasalukuyang average tariff = 218.40 ÷ 10). Walang VAT, environmental o sewerage (LWUA district).",
+          "ceb": "Residential 1/2\" minimum charge P218.40 para sa unang 10m³ — kasamtangang rate sa COWD sukad sa katapusang pagsaka niadtong 2011, sumala sa COWD niadtong Hunyo 2026 (Inquirer: 'existing minimum charge of P218.40 per 10 cubic meters'; sa samang filing, P21.84/m³ ang kasamtangang average tariff = 218.40 ÷ 10). Walay VAT, environmental o sewerage (LWUA district)."
+        },
+        {
+          "type": "estimate",
+          "en": "Commodity charges above 10m³ are derived, not published: COWD's older official schedule (minimum P168.00; 23.50 / 24.50 / 25.50 / 26.50 per m³ for 11–20 / 21–30 / 31–40 / 41+) was scaled by 218.40 ÷ 168.00 = 1.30, assuming the 2011 increase was uniform across blocks → 30.55 / 31.85 / 33.15 / 34.45. Verify against an actual COWD bill when possible.",
+          "tl": "Ang commodity charges na higit sa 10m³ ay hinango, hindi inilathala: ang mas lumang opisyal na schedule ng COWD (minimum P168.00; 23.50 / 24.50 / 25.50 / 26.50 bawat m³ para sa 11–20 / 21–30 / 31–40 / 41+) ay pinarami sa 218.40 ÷ 168.00 = 1.30, sa palagay na pantay ang pagtaas noong 2011 sa lahat ng bracket → 30.55 / 31.85 / 33.15 / 34.45. Beripikahin sa aktwal na bill ng COWD kung maaari.",
+          "ceb": "Ang commodity charges labaw sa 10m³ gikuha pinaagi sa pagkalkula, wala gipatik: ang mas karaang opisyal nga schedule sa COWD (minimum P168.00; 23.50 / 24.50 / 25.50 / 26.50 matag m³ para sa 11–20 / 21–30 / 31–40 / 41+) gipadaghan sa 218.40 ÷ 168.00 = 1.30, sa pagtuo nga parehas ang pagsaka niadtong 2011 sa tanang bracket → 30.55 / 31.85 / 33.15 / 34.45. Beripikaha sa aktuwal nga bill sa COWD kon mahimo."
+        },
+        {
           "type": "warning",
-          "en": "Rates based on January 2025 data. No official 2026 rate change announcement confirmed — verification recommended.",
-          "tl": "Ang mga rate ay batay sa datos noong Enero 2025. Walang nakumpirmang opisyal na pagbabago ng rate para sa 2026 — inirerekomenda ang pagberipika.",
-          "ceb": "Ang mga rate gibase sa datos sa Enero 2025. Walay nakumpirma nga opisyal nga pagbag-o sa rate para sa 2026 — girekomendar ang pagberipika."
+          "en": "COWD petitioned LWUA in June 2026 for a 68% increase in two tranches (minimum P218.40 → ≈P305.80 → ≈P367.00 per 10m³; average tariff P21.84 → P30.58 → P36.70/m³), targeting Q4 2026. Still pending as of September 2026 — update when implemented.",
+          "tl": "Naghain ang COWD sa LWUA noong Hunyo 2026 ng 68% na pagtaas sa dalawang tranche (minimum P218.40 → ≈P305.80 → ≈P367.00 bawat 10m³; average tariff P21.84 → P30.58 → P36.70/m³), target Q4 2026. Nakabinbin pa hanggang Setyembre 2026 — i-update kapag ipinatupad.",
+          "ceb": "Nagpasaka ang COWD sa LWUA niadtong Hunyo 2026 og 68% nga pagsaka sa duha ka tranche (minimum P218.40 → ≈P305.80 → ≈P367.00 matag 10m³; average tariff P21.84 → P30.58 → P36.70/m³), target Q4 2026. Nagpabilin pa hangtod Septyembre 2026 — i-update kon ipatuman na."
         }
       ],
-      "lastUpdated": "2025-01"
+      "lastUpdated": "2011"
+    },
+    {
+      "id": "iloilo_water",
+      "name": "MPIW (Metro Iloilo Water)",
+      "region": "Iloilo City & Metro Iloilo",
+      "island": "Visayas",
+      "currency": "PHP",
+      "minimumCharge": {
+        "upTo": 10,
+        "amount": 286.7
+      },
+      "tiers": [
+        {
+          "upTo": 20,
+          "ratePerCubicMeter": 31.54
+        },
+        {
+          "upTo": 30,
+          "ratePerCubicMeter": 35.84
+        },
+        {
+          "upTo": 40,
+          "ratePerCubicMeter": 41.57
+        },
+        {
+          "upTo": 50,
+          "ratePerCubicMeter": 48.74
+        },
+        {
+          "upTo": null,
+          "ratePerCubicMeter": 57.34
+        }
+      ],
+      "environmentalChargeRate": 0.0,
+      "sewerageChargeRate": 0.0,
+      "maintenanceServiceCharge": 0.0,
+      "taxRate": 0.12,
+      "notes": [
+        {
+          "type": "rate",
+          "en": "Official MPIW notice — second tranche per LWUA Board Resolution No. 61 s. 2025, effective February 1, 2026 consumption: residential 1/2\" minimum charge P286.70 (0–10m³), commodity charges 31.54 (11–20), 35.84 (21–30), 41.57 (31–40), 48.74 (41–50), 57.34 (51+) per m³, subject to 12% VAT. Official sample: 13m³ = 286.70 + 3×31.54 = 381.32 + VAT 45.76 = P427.08. First tranche (Nov 2025) had a P252.02 minimum. MPIW said in March 2026 that no further increase is planned.",
+          "tl": "Opisyal na abiso ng MPIW — ikalawang tranche ayon sa LWUA Board Resolution No. 61 s. 2025, simula sa konsumo ng Pebrero 1, 2026: residential 1/2\" minimum charge P286.70 (0–10m³), commodity charges 31.54 (11–20), 35.84 (21–30), 41.57 (31–40), 48.74 (41–50), 57.34 (51+) bawat m³, may 12% VAT. Opisyal na halimbawa: 13m³ = 286.70 + 3×31.54 = 381.32 + VAT 45.76 = P427.08. Ang unang tranche (Nob 2025) ay may P252.02 na minimum. Sinabi ng MPIW noong Marso 2026 na walang planong dagdag na pagtaas.",
+          "ceb": "Opisyal nga pahibalo sa MPIW — ikaduhang tranche sumala sa LWUA Board Resolution No. 61 s. 2025, sugod sa konsumo sa Pebrero 1, 2026: residential 1/2\" minimum charge P286.70 (0–10m³), commodity charges 31.54 (11–20), 35.84 (21–30), 41.57 (31–40), 48.74 (41–50), 57.34 (51+) matag m³, adunay 12% VAT. Opisyal nga pananglitan: 13m³ = 286.70 + 3×31.54 = 381.32 + VAT 45.76 = P427.08. Ang unang tranche (Nob 2025) adunay P252.02 nga minimum. Miingon ang MPIW niadtong Marso 2026 nga walay planong dugang pagsaka."
+        }
+      ],
+      "lastUpdated": "2026-02"
+    },
+    {
+      "id": "pampanga_water",
+      "name": "ACWD (Angeles City Water)",
+      "region": "Angeles City, Pampanga",
+      "island": "Luzon",
+      "currency": "PHP",
+      "minimumCharge": {
+        "upTo": 10,
+        "amount": 220.0
+      },
+      "tiers": [
+        {
+          "upTo": 20,
+          "ratePerCubicMeter": 24.5
+        },
+        {
+          "upTo": 30,
+          "ratePerCubicMeter": 26.2
+        },
+        {
+          "upTo": 40,
+          "ratePerCubicMeter": 28.2
+        },
+        {
+          "upTo": 50,
+          "ratePerCubicMeter": 30.5
+        },
+        {
+          "upTo": null,
+          "ratePerCubicMeter": 33.35
+        }
+      ],
+      "environmentalChargeRate": 0.0,
+      "sewerageChargeRate": 0.0,
+      "maintenanceServiceCharge": 0.0,
+      "taxRate": 0.0,
+      "notes": [
+        {
+          "type": "rate",
+          "en": "Official ACWD schedule (angelescitywd.gov.ph/waterrates.php, image) effective July 1, 2018 consumption per LWUA Board of Trustees Resolution No. 7 s. 2018 — residential 1/2\": minimum charge P220.00 (0–10m³), commodity charges 24.50 (11–20), 26.20 (21–30), 28.20 (31–40), 30.50 (41–50), 33.35 (51+) per m³. The sheet lists no VAT, environmental or sewerage line. This is still the schedule posted as of September 2026 and no later rate adjustment was found; ACWD is expanding supply with Hiraya Water (five pumping stations due by end-2026), so a future tariff review is possible.",
+          "tl": "Opisyal na schedule ng ACWD (angelescitywd.gov.ph/waterrates.php, larawan) simula sa konsumo ng Hulyo 1, 2018 ayon sa LWUA Board of Trustees Resolution No. 7 s. 2018 — residential 1/2\": minimum charge P220.00 (0–10m³), commodity charges 24.50 (11–20), 26.20 (21–30), 28.20 (31–40), 30.50 (41–50), 33.35 (51+) bawat m³. Walang nakalistang VAT, environmental o sewerage. Ito pa rin ang naka-post na schedule hanggang Setyembre 2026 at walang natagpuang mas bagong adjustment; pinapalawak ng ACWD ang supply kasama ang Hiraya Water (limang pumping station bago matapos ang 2026), kaya posible ang tariff review sa hinaharap.",
+          "ceb": "Opisyal nga schedule sa ACWD (angelescitywd.gov.ph/waterrates.php, hulagway) sugod sa konsumo sa Hulyo 1, 2018 sumala sa LWUA Board of Trustees Resolution No. 7 s. 2018 — residential 1/2\": minimum charge P220.00 (0–10m³), commodity charges 24.50 (11–20), 26.20 (21–30), 28.20 (31–40), 30.50 (41–50), 33.35 (51+) matag m³. Walay nalista nga VAT, environmental o sewerage. Kini pa gihapon ang gi-post nga schedule hangtod Septyembre 2026 ug walay nakit-ang mas bag-ong adjustment; gipalapad sa ACWD ang suplay uban sa Hiraya Water (lima ka pumping station sa dili pa matapos ang 2026), busa posible ang tariff review sa umaabot."
+        }
+      ],
+      "lastUpdated": "2018-07"
     },
     {
       "id": "laguna_water",
-      "name": "LUWD (Laguna Water)",
-      "region": "Sta. Rosa & Laguna",
+      "name": "Laguna Water",
+      "region": "Biñan, Sta. Rosa & Cabuyao, Laguna",
       "island": "Luzon",
       "currency": "PHP",
-      "basicCharge": 120,
-      "sewerageRate": 0.35,
-      "environmentalCharge": 0.06,
-      "vatRate": 0.12,
+      "minimumCharge": {
+        "upTo": 10,
+        "amount": 230.0
+      },
       "tiers": [
-        {
-          "upTo": 10,
-          "ratePerCubicMeter": 11.0
-        },
         {
           "upTo": 20,
           "ratePerCubicMeter": 18.5
@@ -357,12 +448,16 @@
           "ratePerCubicMeter": 38.0
         }
       ],
+      "environmentalChargeRate": 0.0,
+      "sewerageChargeRate": 0.0,
+      "maintenanceServiceCharge": 0.0,
+      "taxRate": 0.12,
       "notes": [
         {
           "type": "warning",
-          "en": "Rates based on January 2025 data. No official 2026 rate change announcement confirmed — verification recommended.",
-          "tl": "Ang mga rate ay batay sa datos noong Enero 2025. Walang nakumpirmang opisyal na pagbabago ng rate para sa 2026 — inirerekomenda ang pagberipika.",
-          "ceb": "Ang mga rate gibase sa datos sa Enero 2025. Walay nakumpirma nga opisyal nga pagbag-o sa rate para sa 2026 — girekomendar ang pagberipika."
+          "en": "Estimate based on January 2025 data, re-expressed in September 2026 as a minimum charge (first 10m³ P230) plus commodity rates; previously assumed sewerage/environmental surcharges were dropped. 12% VAT is assumed (private Manila Water–Laguna province joint-venture concession, not covered by the 2022 MWSS franchise VAT exemption) but unverified. Laguna Water publishes no tariff schedule; its bill guide lists a basic charge plus 'Price escalation' (power cost, CPI, USD rate) and 'Environmental charge' lines whose percentages are unpublished, so they are not modeled. last known adjustment was +34% average tariff in January 2024. No 2026 change found as of September 2026.",
+          "tl": "Tantiya batay sa datos ng Enero 2025, muling isinaayos noong Setyembre 2026 bilang minimum charge (unang 10m³ P230) at commodity rates; inalis ang dating ipinalagay na sewerage/environmental. Ipinapalagay ang 12% VAT (pribadong joint-venture concession ng Manila Water at lalawigan ng Laguna, hindi sakop ng 2022 MWSS franchise VAT exemption) ngunit hindi pa beripikado. Walang inilalathalang tariff schedule ang Laguna Water; ayon sa gabay sa bill nito may basic charge at mga linya ng 'Price escalation' (power cost, CPI, USD rate) at 'Environmental charge' na walang inilathalang porsyento, kaya hindi kasama. huling alam na adjustment ay +34% average tariff noong Enero 2024. Walang natagpuang pagbabago para sa 2026 hanggang Setyembre 2026.",
+          "ceb": "Banabana base sa datos sa Enero 2025, gi-usab sa Septyembre 2026 isip minimum charge (unang 10m³ P230) ug commodity rates; gitangtang ang kanhi gituohang sewerage/environmental. Gituohan ang 12% VAT (pribadong joint-venture concession sa Manila Water ug probinsya sa Laguna, wala masakop sa 2022 MWSS franchise VAT exemption) apan wala pa maberipikar. Walay gipatik nga tariff schedule ang Laguna Water; sumala sa giya sa bill niini adunay basic charge ug mga linya sa 'Price escalation' (power cost, CPI, USD rate) ug 'Environmental charge' nga walay gipatik nga porsyento, busa wala giapil. ang katapusang nahibal-ang adjustment mao ang +34% average tariff niadtong Enero 2024. Walay nakit-ang kausaban para sa 2026 hangtod Septyembre 2026."
         }
       ],
       "lastUpdated": "2025-01"
