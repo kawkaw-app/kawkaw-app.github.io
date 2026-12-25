@@ -1,392 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KawKaw — Honest apps for everyday life</title>
-  <link rel="icon" href="image/favicon.ico" type="image/x-icon" />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="shared.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mend the Night · Support</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #12122e; color: #fff4de; font: 18px/1.7 system-ui, -apple-system, "Apple SD Gothic Neo", "Hiragino Sans", sans-serif; }
+main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1 { font-size: 1.9rem; line-height: 1.4; margin: 0 0 .5rem; }
+h1 span { white-space: nowrap; }
+h2 { color: #ffd36b; font-size: 1.4rem; margin: 2.5rem 0 .5rem; padding-top: 1.5rem; border-top: 2px dashed #e8c478; }
+h3 { font-size: 1.1rem; margin: 1.2rem 0 .2rem; }
+p { margin: .3rem 0; }
+a { color: #8fe8c8; }
+</style>
 </head>
 <body>
+<main>
+<h1><span>Mend the Night</span> · <span>별바느질</span> · <span>星ぬい</span></h1>
+<p><a href="#en">English</a> · <a href="#ko">한국어</a> · <a href="#ja">日本語</a> · <a href="privacy.html">Privacy</a></p>
 
-<nav>
-  <div class="nav-logo">
-    <a href="/"><img src="image/ci_icon.png" alt="KawKaw" /> KawKaw.dev</a>
-  </div>
-  <ul class="nav-links">
-    <li><a href="#apps">Our Apps</a></li>
-    <li><a href="#why">Why KawKaw</a></li>
-    <li><a href="#promise">Our Promise</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-  <button class="nav-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
-    💬 Talk to Us
-  </button>
-</nav>
+<h2 id="en" lang="en">Help</h2>
+<h3>How do I play?</h3>
+<p>Drag across neighboring stars that share a color or a number, then press Stitch. Reach the goal before you run out of thread.</p>
+<h3>Can I stop in the middle?</h3>
+<p>Yes. Every move is saved. Choose Continue on the title screen.</p>
+<h3>The text is small, or the motion bothers me</h3>
+<p>Turn on Large text or Reduce motion in Settings.</p>
+<h3>Contact</h3>
+<p><a href="mailto:kawkaw.app@gmail.com">kawkaw.app@gmail.com</a></p>
 
-<section class="hero">
-  <span class="floater">🌟</span>
-  <span class="floater">🐻</span>
-  <span class="floater">✨</span>
-  <span class="floater">🌿</span>
-  <span class="floater">💌</span>
-  <span class="floater">💫</span>
-  <span class="floater">☀️</span>
+<h2 id="ko" lang="ko">도움말</h2>
+<h3>어떻게 하나요?</h3>
+<p>같은 색이거나 같은 숫자인 이웃 별을 손가락으로 이은 뒤 「잇기」를 누르세요. 실이 떨어지기 전에 목표 빛을 채우면 됩니다.</p>
+<h3>하다가 멈춰도 되나요?</h3>
+<p>네. 한 수마다 저장됩니다. 첫 화면에서 「이어하기」를 누르세요.</p>
+<h3>글씨가 작거나 움직임이 어지러워요</h3>
+<p>설정에서 「큰 글씨」나 「흔들림 줄이기」를 켜 주세요.</p>
+<h3>문의</h3>
+<p><a href="mailto:kawkaw.app@gmail.com">kawkaw.app@gmail.com</a></p>
 
-  <div class="hero-badge">👋 A small studio building caring apps</div>
-
-  <h1>
-    Honest apps that make<br/>
-    <span class="highlight">everyday life</span><br/>
-    <span class="highlight2">a little lighter</span>
-  </h1>
-
-  <p class="hero-sub">
-    We're KawKaw — a small team building apps that listen, respect your privacy, and actually help.
-    Three apps today, more on the way.
-  </p>
-
-  <div class="hero-cta">
-    <a class="btn-primary" href="#apps">🚀 See Our Apps</a>
-    <a class="btn-secondary" href="#promise">💌 Read Our Promise</a>
-  </div>
-
-  <div class="trust-strip">
-    <div class="trust-item">👂 We actually listen</div>
-    <div class="trust-item">🔒 Privacy first</div>
-    <div class="trust-item">💛 Built with care</div>
-    <div class="trust-item">📵 Offline-friendly</div>
-  </div>
-</section>
-
-<section class="apps" id="apps">
-  <div class="center">
-    <span class="section-label">Our Apps</span>
-    <h2 class="section-title">Small family of apps, big intent 🎯</h2>
-    <p class="section-desc center">Each app is built for a specific audience, with its own story. Pick one to learn more.</p>
-  </div>
-  <div class="apps-grid" id="apps-grid"></div>
-</section>
-
-<section class="why" id="why">
-  <div class="center">
-    <span class="section-label">Why KawKaw</span>
-    <h2 class="section-title">We're different — in a good way 🌱</h2>
-    <p class="section-desc center">No investors pushing us. No boardroom deciding what you need. Just a small team that cares.</p>
-  </div>
-  <div class="why-grid">
-    <div class="why-card">
-      <span class="why-icon">👂</span>
-      <h4>We Actually Listen</h4>
-      <p>Every feedback message gets read by a real person. Your ideas shape the next update — not a pitch deck.</p>
-    </div>
-    <div class="why-card">
-      <span class="why-icon">🔒</span>
-      <h4>Privacy First</h4>
-      <p>We don't sell data. Your personal information stays where it belongs — with you.</p>
-    </div>
-    <div class="why-card">
-      <span class="why-icon">💛</span>
-      <h4>Honest Pricing</h4>
-      <p>No dark patterns. No hidden premium traps. When something is free, it's actually free.</p>
-    </div>
-    <div class="why-card">
-      <span class="why-icon">📵</span>
-      <h4>Offline-Friendly</h4>
-      <p>We know not everyone has stable data. Our apps keep working when the signal doesn't.</p>
-    </div>
-    <div class="why-card">
-      <span class="why-icon">🌱</span>
-      <h4>Built to Last</h4>
-      <p>We're not here to get rich quick or disappear after a year. We're here for the long run.</p>
-    </div>
-    <div class="why-card">
-      <span class="why-icon">🌏</span>
-      <h4>Built for Real Lives</h4>
-      <p>Each app is shaped around the people who use it — not a generic template copied across regions.</p>
-    </div>
-  </div>
-</section>
-
-<section class="promise" id="promise">
-  <div class="letter-card">
-    <div class="letter-date">From the KawKaw team 🌸</div>
-    <div class="letter-body">We started <em>KawKaw</em> because we saw real people — families, solo earners, students, anyone trying to take better care of themselves — underserved by apps designed in rooms they'd never enter.
-
-So we build differently. Small, focused apps for specific audiences. <em>GUMI SAVE</em> for Filipino households learning to budget. <em>GUMI GLOWUP</em> for anyone, anywhere, building a skincare routine they can stick with. <em>PETfess</em> turns short pet clips into a secret diary written from your pet's point of view. More apps will follow — each one made for someone real.
-
-Here's what we promise across every app we ship:
-
-<em>We'll keep listening.</em> Every message. Every idea. Every "sana may ganito."
-<em>We won't sell you out.</em> Your data is yours. Full stop.
-<em>We'll be here tomorrow.</em> And the day after that. Building quietly, improving constantly.
-
-Thank you for giving us a chance.</div>
-    <div class="letter-sig">
-      — The KawKaw Team
-      <small>Small team · Big care 🌱</small>
-    </div>
-  </div>
-</section>
-
-<section class="roadmap" id="roadmap">
-  <div class="center">
-    <span class="section-label">Where We're Going</span>
-    <h2 class="section-title">Our journey, shaped by you 🗺️</h2>
-    <p class="section-desc center">Where KawKaw has been and where we're headed — guided by the feedback you send.</p>
-  </div>
-  <div class="road-wrap" id="roadmap-wrap"></div>
-</section>
-
-<section class="feedback" id="contact">
-  <div class="center">
-    <span class="section-label">Talk to Us</span>
-    <h2 class="section-title">Your voice shapes our apps 💬</h2>
-    <p class="section-desc center">Got a suggestion? Found a bug? Just want to say hi? We read everything. Promise. 🙏</p>
-  </div>
-
-  <div class="feedback-form">
-    <div id="form-fields">
-      <h3>💌 Send us a message</h3>
-      <div class="form-group">
-        <label for="fname">Your Name</label>
-        <input type="text" id="fname" placeholder="How should we address you?" />
-      </div>
-      <div class="form-group">
-        <label for="femail">Your Email <span style="color:var(--text-light);font-weight:600;">(optional)</span></label>
-        <input type="email" id="femail" placeholder="So we can reply back to you 💌" />
-      </div>
-      <div class="form-group">
-        <label for="fapp">Which App?</label>
-        <select id="fapp"></select>
-      </div>
-      <div class="form-group">
-        <label for="ftype">Type of Feedback</label>
-        <select id="ftype">
-          <option value="">Select type...</option>
-          <option>💡 Feature Suggestion</option>
-          <option>🐛 Bug Report</option>
-          <option>❤️ Just saying thanks!</option>
-          <option>🤔 Question</option>
-          <option>😤 Complaint (we want to know!)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="fmsg">Your Message</label>
-        <textarea id="fmsg" placeholder="Tell us anything! We really do read every message..."></textarea>
-      </div>
-      <button class="submit-btn" id="submit-btn">Send Message 🚀</button>
-      <p class="form-note">No login needed · Or email us: <a href="mailto:kawkaw.app@gmail.com" style="color:var(--leaf-deep);font-weight:800;">kawkaw.app@gmail.com</a> 📧</p>
-    </div>
-    <div id="form-success" class="form-success" style="display:none;">
-      <h4>Thank you! 🙏</h4>
-      <p>We'll read your message soon. Expect a reply from a real person.</p>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="footer-logo"><img src="image/ci_icon.png" alt="KawKaw" /> KawKaw (by bitCore)</div>
-  <p>A small studio building honest, caring apps.</p>
-  <p class="copy">© 2026 KawKaw. Always listening.</p>
-</footer>
-
-<div id="toast">✅ Thanks! We'll read your message soon 🙏</div>
-
-<script>
-  const SERVICES = [
-    {
-      id: 'gumi-save',
-      name: 'GUMI SAVE',
-      emoji: '🐻',
-      iconImg: 'image/save.webp',
-      tagline: 'AI Budget Coach',
-      regions: ['🇵🇭 Philippines'],
-      aiPowered: true,
-      platforms: ['🍎 iOS', '🤖 Android'],
-      summary: "Your AI budgeting buddy. Track income, expenses, utang, and savings — with an AI coach that turns your spending into clear, gentle insights.",
-      highlights: [
-        { icon: '🤖', text: 'AI Coach — personalized spending insights' },
-        { icon: '🧾', text: 'AI receipt scanning — one-tap entry' },
-        { icon: '📦', text: 'Envelope budgeting, utang & Dream Board' },
-        { icon: '📵', text: 'Works offline · 100% free' }
-      ],
-      href: '/gumi-save/',
-      statusLabel: 'Available now',
-    },
-    {
-      id: 'gumi-glowup',
-      name: 'GUMI GLOWUP',
-      emoji: '✨',
-      iconImg: 'image/glowup.webp',
-      tagline: 'AI Skincare Coach',
-      regions: ['🌍 Global'],
-      aiPowered: true,
-      platforms: ['🍎 iOS', '🤖 Android'],
-      summary: "AI-powered skincare coach. Snap a photo — get a routine and product recommendations tuned to your skin, tracked over time.",
-      highlights: [
-        { icon: '🤖', text: 'AI skin analysis from a single photo' },
-        { icon: '✨', text: 'AI-personalized routine recommendations' },
-        { icon: '🧴', text: 'AI product picks for your skin type' },
-        { icon: '📸', text: 'Progress reports over time' }
-      ],
-      href: '/gumi-glowup/',
-      statusLabel: 'Available now'
-    },
-    {
-      id: 'petfess',
-      name: 'PETfess',
-      emoji: '🐾',
-      iconImg: 'image/petfess.webp',
-      tagline: "AI Pet Diary",
-      regions: ['🇰🇷 Korea', '🌍 Global'],
-      aiPowered: true,
-      platforms: ['🍎 iOS', '🤖 Android'],
-      summary: "Your pet's secret diary, finally translated. Record a 10-second clip — AI writes a first-person diary card from your pet's point of view.",
-      highlights: [
-        { icon: '🎥', text: '10-second video → AI secret diary' },
-        { icon: '📖', text: 'First-person diary cards from your pet' },
-        { icon: '💌', text: 'Shareable cards for socials' },
-        { icon: '🐾', text: 'A pet persona that grows over time' }
-      ],
-      statusLabel: 'Available now'
-    }
-  ];
-
-  const ROADMAP = [
-    { state: 'done',   icon: '✅', tag: 'Launched',     title: 'GUMI SAVE — AI Budget Coach',           desc: 'Live in the Philippines on iOS & Android. AI coach, receipt scanning, envelope budgeting, utang tracker.' },
-    { state: 'done',   icon: '✅', tag: 'Launched',     title: 'GUMI GLOWUP — AI Skincare Coach',       desc: 'Live worldwide on iOS & Android. AI skin analysis, personalized routines, product recommendations.' },
-    { state: 'done',   icon: '✅', tag: 'Launched',     title: 'PETfess — AI Pet Diary',                desc: "Live worldwide on iOS & Android. Record a short pet clip and AI writes a secret diary card from your pet's point of view." },
-    { state: 'soon',   icon: '💭', tag: 'Coming Soon',  title: 'More apps in the KawKaw family',        desc: 'Each built for a specific audience, with the same care.' },
-    { state: 'future', icon: '🌏', tag: 'Big Dream',    title: 'Going further, together',               desc: "We'll grow where you need us — guided by your feedback." }
-  ];
-
-  function renderApps() {
-    const grid = document.getElementById('apps-grid');
-    grid.innerHTML = SERVICES.map(svc => `
-      <div class="app-card">
-        <div class="blob"></div>
-        <div class="app-icon">${svc.iconImg ? `<img src="${svc.iconImg}" alt="${svc.name}" />` : svc.emoji}</div>
-        <div class="app-tagline">${svc.tagline}</div>
-        <h3>${svc.name}</h3>
-        <div class="app-regions">
-          ${svc.aiPowered ? `<span class="region-pill ai-pill">🤖 AI-powered</span>` : ''}
-          ${svc.regions.map(r => `<span class="region-pill">${r}</span>`).join('')}
-          ${(svc.platforms || []).map(p => `<span class="region-pill">${p}</span>`).join('')}
-          <span class="region-pill">${svc.statusLabel}</span>
-        </div>
-        <p class="app-desc">${svc.summary}</p>
-        <ul class="app-features">
-          ${svc.highlights.map(h => `<li><span class="feat-icon">${h.icon}</span> ${h.text}</li>`).join('')}
-        </ul>
-        ${svc.href ? `<div class="app-cta-row">
-          <a class="app-learn-more" href="${svc.href}">Learn more →</a>
-        </div>` : ''}
-      </div>
-    `).join('');
-  }
-
-  function renderRoadmap() {
-    const wrap = document.getElementById('roadmap-wrap');
-    wrap.innerHTML = ROADMAP.map(item => `
-      <div class="road-item ${item.state}">
-        <div class="road-dot">${item.icon}</div>
-        <div class="road-text">
-          <span class="road-tag">${item.tag}</span>
-          <h4>${item.title}</h4>
-          <p>${item.desc}</p>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function renderAppSelect() {
-    const sel = document.getElementById('fapp');
-    sel.innerHTML = `<option value="">Select a topic...</option>`
-      + SERVICES.map(svc => `<option value="${svc.id}">${svc.emoji} ${svc.name}</option>`).join('')
-      + `<option value="general">General / Other</option>`;
-  }
-
-  renderApps();
-  renderRoadmap();
-  renderAppSelect();
-
-  async function submitFeedback() {
-    const name  = document.getElementById('fname').value.trim();
-    const email = document.getElementById('femail').value.trim();
-    const app   = document.getElementById('fapp').value;
-    const type  = document.getElementById('ftype').value;
-    const msg   = document.getElementById('fmsg').value.trim();
-
-    if (!msg) {
-      document.getElementById('fmsg').style.borderColor = '#e03131';
-      document.getElementById('fmsg').focus();
-      return;
-    }
-
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      document.getElementById('femail').style.borderColor = '#e03131';
-      document.getElementById('femail').focus();
-      return;
-    }
-
-    const btn = document.getElementById('submit-btn');
-    const originalLabel = btn.textContent;
-    btn.textContent = 'Sending... ⏳';
-    btn.disabled = true;
-    btn.style.opacity = '0.7';
-
-    try {
-      const res = await fetch('https://formspree.io/f/xgonaebn', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ name, email: email || undefined, app: app || 'general', type, message: msg })
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        const reason = (data.errors && data.errors.map(er => er.message).join(', ')) || data.error || ('HTTP ' + res.status);
-        throw new Error(reason);
-      }
-    } catch (e) {
-      btn.textContent = originalLabel;
-      btn.disabled = false;
-      btn.style.opacity = '1';
-      alert('Sorry, your message could not be sent 😢\n(' + (e.message || 'network error') + ')\nPlease email us directly: kawkaw.app@gmail.com');
-      return;
-    }
-
-    document.getElementById('form-fields').style.display = 'none';
-    document.getElementById('form-success').style.display = 'block';
-  }
-
-  document.getElementById('submit-btn').addEventListener('click', submitFeedback);
-
-  document.querySelectorAll('a[href^="#"]').forEach(a => {
-    a.addEventListener('click', e => {
-      e.preventDefault();
-      const el = document.querySelector(a.getAttribute('href'));
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    });
-  });
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  document.querySelectorAll('.app-card, .why-card, .road-item').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(20px)';
-    el.style.transition = 'opacity .5s ease, transform .5s ease';
-    observer.observe(el);
-  });
-</script>
-
+<h2 id="ja" lang="ja">ヘルプ</h2>
+<h3>遊びかたは？</h3>
+<p>同じ色か同じ数字のとなりの星を指でつなぎ、「ぬう」を押します。糸がなくなる前に目標の光をためましょう。</p>
+<h3>途中でやめても大丈夫？</h3>
+<p>はい。1手ごとに保存されます。タイトル画面で「つづきから」をえらんでください。</p>
+<h3>文字が小さい、動きが気になる</h3>
+<p>設定で「大きな文字」や「ゆれを減らす」をオンにしてください。</p>
+<h3>お問い合わせ</h3>
+<p><a href="mailto:kawkaw.app@gmail.com">kawkaw.app@gmail.com</a></p>
+</main>
 </body>
 </html>
